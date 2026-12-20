@@ -2,7 +2,7 @@ namespace linalg_blas;
 
 import std;
 import math;
-import .internal.core;
+import .internal.linalg_blas_core;
 
 struct GemmResult {
     ok:   bool     = false,
@@ -26,13 +26,13 @@ fn gemm(a: const f64[:], b: const f64[:], c: const f64[:], m: i64, k: i64, n: i6
     if a.len != m * k || b.len != k * n || c.len != m * n {
         return GemmResult { ok: false, rc: 2, .. };
     }
-    if !is_finite(alpha) || !is_finite(beta) || !core::all_finite(a, m * k) || !core::all_finite(b, k * n) || !core::all_finite(c, m * n) {
+    if !is_finite(alpha) || !is_finite(beta) || !linalg_blas_core::all_finite(a, m * k) || !linalg_blas_core::all_finite(b, k * n) || !linalg_blas_core::all_finite(c, m * n) {
         return GemmResult { ok: false, rc: 3, .. };
     }
     var res = GemmResult { ok: true, rc: 0, rows: m, cols: n, .. };
     for i in 0..m {
         for j in 0..n {
-            let v = alpha * core::dot_row_col(a, b, i, j, k, n) + beta * c[i * n + j];
+            let v = alpha * linalg_blas_core::dot_row_col(a, b, i, j, k, n) + beta * c[i * n + j];
             if !is_finite(v) {
                 return GemmResult { ok: false, rc: 3, .. };
             }
